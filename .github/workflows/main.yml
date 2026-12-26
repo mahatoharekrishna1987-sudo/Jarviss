@@ -25,22 +25,8 @@ jobs:
           GRADLEW_PATH=$(find extracted_project -name "gradlew" | head -n 1)
           PROJECT_DIR=$(dirname "$GRADLEW_PATH")
           cd "$PROJECT_DIR"
-          python3 -c '
-          import re, subprocess
-          txt = open("app/build.gradle.kts").read()
-          sp = re.search(r"storePassword\s*=\s*\"([^\"]+)\"", txt)
-          kp = re.search(r"keyPassword\s*=\s*\"([^\"]+)\"", txt)
-          ka = re.search(r"keyAlias\s*=\s*\"([^\"]+)\"", txt)
-          subprocess.run([
-            "keytool", "-genkeypair", "-v",
-            "-keystore", "debug.keystore",
-            "-storepass", sp.group(1) if sp else "android",
-            "-alias", ka.group(1) if ka else "androiddebugkey",
-            "-keypass", kp.group(1) if kp else "android",
-            "-keyalg", "RSA", "-keysize", "2048", "-validity", "10000",
-            "-dname", "CN=Android Debug,O=Android,C=US"
-          ], check=True)
-          '
+          rm -f debug.keystore
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           chmod +x gradlew
           ./gradlew assembleDebug
 
@@ -49,4 +35,5 @@ jobs:
         with:
           name: Jarvis-AI-APK
           path: "**/app/build/outputs/apk/debug/app-debug.apk"
+
 
